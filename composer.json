@@ -1,7 +1,7 @@
 {
   "name": "bytic/locale",
   "type": "library",
-  "description": "Php Framework",
+  "description": "Locale data for the ByTIC framework",
   "homepage": "https://github.com/bytic/locale",
   "license": "MIT",
   "authors": [
@@ -29,16 +29,23 @@
   "require": {
     "php": "^8.0",
     "ext-intl": "*",
-    "bytic/helpers": "^1.0|^2.0"
+    "bytic/helpers": "^1.0|^2.0",
+    "bytic/container": "^1.0|^2.0",
+    "symfony/intl": "^5.4|^6.0|^7.0|^8.0",
+    "symfony/translation-contracts": "^2.5|^3.0"
   },
   "require-dev": {
-    "bytic/container": "^1.0|^2.0",
     "bytic/phpqatools": "^1.0",
     "mockery/mockery": "^1.1"
   },
   "config": {
     "allow-plugins": {
-      "dealerdirect/phpcodesniffer-composer-installer": true
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "phpstan/extension-installer": true,
+      "ergebnis/composer-normalize": true,
+      "bytic/phpqatools": true
     }
-  }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
 }

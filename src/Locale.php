@@ -4,13 +4,16 @@ namespace Nip\Locale;
 
 use Locale as PhpLocale;
 use Nip\Locale\Traits\HasSupportedTrait;
-use Nip_File_System;
+use Symfony\Component\Intl\Countries;
+use Symfony\Component\Intl\Languages;
+use Symfony\Component\Intl\Locales;
+use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
  * Class Locale
  * @package Nip\Locale
  */
-class Locale
+class Locale implements LocaleAwareInterface
 {
     use HasSupportedTrait;
 
@@ -143,12 +146,74 @@ class Locale
                 $data = $this->getDataFromFile($_import);
             }
             if (isset($_data)) {
-                $data = \Nip\HelperBroker::get('Arrays')->merge_distinct($data, $_data);
+                $data = array_replace_recursive($data, $_data);
             }
         } else {
             trigger_error("no locale data file at [{$file}]", E_USER_NOTICE);
         }
 
         return $data;
+    }
+
+    /**
+     * Same as getCurrent(), for Symfony code that works with locale-aware services.
+     */
+    public function getLocale(): string
+    {
+        return $this->getCurrent();
+    }
+
+    /**
+     * Same as setCurrent(): a locale without a data file sets the default one.
+     *
+     * @param string $locale
+     */
+    public function setLocale($locale)
+    {
+        $this->setCurrent($locale);
+    }
+
+    /**
+     * Name of a locale, such as "Romanian (Romania)" for ro_RO.
+     *
+     * @param string|null $locale The current locale when empty
+     * @param string|null $displayLocale Language of the result. The current locale when empty
+     * @return string The code itself when it has no name
+     */
+    public function getName($locale = null, $displayLocale = null)
+    {
+        $locale = $locale ?: $this->getCurrent();
+
+        return Locales::exists($locale) ? Locales::getName($locale, $displayLocale ?: $this->getCurrent()) : $locale;
+    }
+
+    /**
+     * Name of a language, such as "Romanian" for ro.
+     *
+     * @param string $language
+     * @param string|null $displayLocale Language of the result. The current locale when empty
+     * @return string The code itself when it has no name
+     */
+    public function getLanguageName($language, $displayLocale = null)
+    {
+        return Languages::exists($language)
+            ? Languages::getName($language, $displayLocale ?: $this->getCurrent())
+            : $language;
+    }
+
+    /**
+     * Name of a country, such as "Romania" for RO.
+     *
+     * @param string $country ISO 3166-1 alpha-2 code
+     * @param string|null $displayLocale Language of the result. The current locale when empty
+     * @return string The code itself when it has no name
+     */
+    public function getCountryName($country, $displayLocale = null)
+    {
+        $country = strtoupper($country);
+
+        return Countries::exists($country)
+            ? Countries::getName($country, $displayLocale ?: $this->getCurrent())
+            : $country;
     }
 }

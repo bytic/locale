@@ -2,11 +2,11 @@
 
 namespace Nip\Locale;
 
-use Nip\Container\ServiceProvider\AbstractSignatureServiceProvider;
+use Nip\Container\ServiceProviders\Providers\AbstractSignatureServiceProvider;
 
 /**
  * Class LocaleServiceProvider
- * @package Nip\Mail
+ * @package Nip\Locale
  */
 class LocaleServiceProvider extends AbstractSignatureServiceProvider
 {
@@ -21,7 +21,7 @@ class LocaleServiceProvider extends AbstractSignatureServiceProvider
 
     protected function registerLocale()
     {
-        $this->getContainer()->singleton('locale', Locale::class);
+        $this->getContainer()->share('locale', Locale::class);
     }
 
     /**
